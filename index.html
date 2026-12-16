@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saikheda Distribution Center — 3D Consumer Portal</title>
+  <style>
+    :root {
+      --bg-0: #060b14;
+      --bg-1: #0c1526;
+      --panel: rgba(15, 25, 45, 0.86);
+      --panel-2: rgba(21, 35, 62, 0.94);
+      --border: rgba(148, 184, 255, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #eef4ff;
+      --muted: #9fb2d4;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --tilt: 8deg;
+      --z-lift: 14px;
+      --perspective: 1200px;
+      --glow: 0.35;
+      --radius: 18px;
+      --shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #132442 0%, var(--bg-0) 62%);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* Non-blocking decorative 3D background */
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      perspective: var(--perspective);
+    }
+
+    .grid-3d {
+      position: absolute;
+      width: 180%;
+      height: 180%;
+      left: -40%;
+      top: -20%;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: rotateX(62deg) translateZ(-90px);
+      opacity: calc(0.35 + var(--glow) * 0.5);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: calc(0.18 + var(--glow) * 0.35);
+    }
+
+    .orb-1 {
+      width: 340px; height: 340px;
+      top: 6%; right: 8%;
+      background: rgba(56, 189, 248, 0.55);
+    }
+
+    .orb-2 {
+      width: 380px; height: 380px;
+      bottom: 5%; left: 6%;
+      background: rgba(99, 102, 241, 0.5);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 18px 54px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+      flex-shrink: 0;
+    }
+
+    .brand-mini-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-chip {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .role-chip.admin {
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 12px 28px rgba(14, 165, 233, calc(0.18 + var(--glow) * 0.25));
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 10px; }
+
+    /* 3D Card Styling */
+    .card-3d {
+      perspective: var(--perspective);
+    }
+
+    .card-3d-inner {
+      background: linear-gradient(155deg, rgba(22, 37, 66, 0.92), rgba(11, 19, 36, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card-3d:hover .card-3d-inner {
+      border-color: var(--border-strong);
+      transform: rotateX(calc(var(--tilt) * -0.45)) rotateY(calc(var(--tilt) * 0.55)) translateZ(var(--z-lift));
+      box-shadow: 0 26px 56px rgba(2, 132, 199, calc(0.12 + var(--glow) * 0.25));
+    }
+
+    /* Clean Home View */
+    .home-wrap {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .home-card {
+      width: 100%;
+      max-width: 580px;
+      padding: 46px 32px;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(20, 35, 64, 0.94), rgba(9, 16, 30, 0.96));
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      border-radius: 26px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 45px rgba(56, 189, 248, calc(0.08 + var(--glow) * 0.2));
+    }
+
+    .center-name {
+      font-size: clamp(1.65rem, 3.8vw, 2.45rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 24px;
+    }
+
+    .hq-launch-btn {
+      font-size: 1.08rem;
+      padding: 14px 34px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+
+    .creator-credit {
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* Stage Headers & Grids */
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stage-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .stage-sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 16px;
+    }
+
+    .tile-btn {
+      width: 100%;
+      text-align: left;
+      padding: 20px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tile-kicker {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tile-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .tile-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* HQ Summary + Search */
+    .summary-box {
+      padding: 20px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(19, 34, 62, 0.94), rgba(11, 20, 38, 0.96));
+      border: 1px solid var(--border-strong);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-pill {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-val { font-size: 1.12rem; font-weight: 700; margin-top: 2px; }
+
+    .search-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 0.98rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Consumer Detail */
+    .detail-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: linear-gradient(155deg, rgba(20, 36, 66, 0.95), rgba(10, 18, 34, 0.97));
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .field-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+    }
+
+    .field-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+    .field-value { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
+
+    /* Drawer (Closed by default with display:none & pointer-events:none) */
+    .drawer-backdrop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 90;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      background: #0b1324;
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 28, 52, 0.9);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: rgba(11, 19, 36, 0.95);
+    }
+
+    .tab-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--text);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+    }
+
+    .section-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #bae6fd;
+    }
+
+    .control-row {
+      margin-bottom: 12px;
+    }
+
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #101d36;
+      color: var(--text);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-box {
+      padding: 28px 20px;
+      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.02);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f203d;
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell { padding: 12px 12px 44px; }
+      .home-card { padding: 34px 20px; }
+      .role-chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-bg" aria-hidden="true">
+    <div class="grid-3d" id="grid3d"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="pulse-dot" id="syncDot"></span>
+        <span class="brand-mini-title">Saikheda Distribution Center</span>
+        <span class="role-chip" id="roleChip">Employee (Read-Only)</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-sm" id="navHomeBtn" onclick="goHome()">Home</button>
+        <button type="button" class="btn btn-primary btn-sm" id="openSettingsBtn" onclick="openSettingsDrawer('admin')">Settings</button>
+      </div>
+    </header>
+
+    <main id="mainStage"></main>
+  </div>
+
+  <!-- Settings Drawer -->
+  <div class="drawer-backdrop" id="settingsDrawer" onclick="backdropClose(event)">
+    <aside class="drawer-panel" role="dialog" aria-label="Settings">
+      <div class="drawer-head">
+        <div>
+          <div style="font-weight:700;font-size:1rem;">Portal Settings</div>
+          <div style="font-size:0.76rem;color:var(--muted);" id="drawerSubtitle">Role: Employee (Read-Only)</div>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="closeSettingsDrawer()">Close</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="admin" onclick="switchSettingsTab('admin')">Admin & Cloud</button>
+        <button type="button" class="tab-btn" data-tab="data" onclick="switchSettingsTab('data')">17,000+ Data</button>
+        <button type="button" class="tab-btn" data-tab="hq" onclick="switchSettingsTab('hq')">HQs & Villages</button>
+        <button type="button" class="tab-btn" data-tab="3d" onclick="switchSettingsTab('3d')">3D & View</button>
+        <button type="button" class="tab-btn" data-tab="profile" onclick="switchSettingsTab('profile')">Profile</button>
+      </div>
+
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <!-- Firebase SDKs (Compat v10.14.1 for broad browser support) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Configured Firebase Web App Settings (saikheda-dc)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBDM5ku75CtuDHfSCQuGFmJB85VipaKHo",
+      authDomain: "saikheda-dc.firebaseapp.com",
+      projectId: "saikheda-dc",
+      storageBucket: "saikheda-dc.firebasestorage.app",
+      messagingSenderId: "1098151599857",
+      appId: "1:1098151599857:web:575c18b78d5f2761b45350",
+      measurementId: "G-WK86RT3VPP"
+    };
+
+    const ADMIN_PASSCODES = ["2026", "admin2026"];
+    const STORAGE_KEY = "saikheda_dc_state_v1";
+
+    // Strict 9 Official Headquarters & Villages (Rampura & Tumda excluded from prefilled village lists as requested)
+    const INITIAL_HQ_LIST = [
+      "Saikheda",
+      "Banwari",
+      "Deori",
+      "Piparpani",
+      "Pipariya Kalan",
+      "Rampura 1",
+      "Rampura 2",
+      "Tumda 1",
+      "Tumda 2"
+    ];
+
+    const INITIAL_VILLAGES_BY_HQ = {
+      "Saikheda": ["BAMHORI KHURD", "SAINKHEDA", "SETHAN"],
+      "Banwari": [
+        "BANSKHEDA", "BANWARI", "JHIRIYA MATA", "KARHAIYA",
+        "KOSKARPA", "PIPARIYA KHURD", "PITHWANI", "SASBAHOO", "SUKHA"
+      ],
+      "Deori": [
+        "CHANDON", "DAHALWADA", "DEVRI", "JWARA", "KHERI",
+        "KHERI PALI", "KHURSHIPAR", "MIDWANI", "PALI", "SUPARI"
+      ],
+      "Piparpani": [
+        "ANGHORI", "BANDHA", "KELKACH", "KHERUA",
+        "KHIRETI", "PIPARPANI", "PITRAS"
+      ],
+      "Pipariya Kalan": [
+        "AMONDA", "BHOURGHAD", "MADGULA", "GWARI", "PIPARIYA KALA",
+        "RECHHAWAR", "SOKALPUR", "TEKAPAR", "TUIYAPANI", "UDNI", "ULTHAN"
+      ],
+      "Rampura 1": [],
+      "Rampura 2": [],
+      "Tumda 1": [],
+      "Tumda 2": []
+    };
+
+    const state = {
+      view: "home", // home | hqs | villages | consumers | detail
+      selectedHq: null,
+      selectedVillage: null,
+      selectedConsumerId: null,
+      searchQuery: "",
+      activeSettingsTab: "admin",
+      isAdmin: false,
+      cloudStatus: "Ready",
+      lastSyncAt: null,
+      hqList: [...INITIAL_HQ_LIST],
+      villagesByHq: JSON.parse(JSON.stringify(INITIAL_VILLAGES_BY_HQ)),
+      consumers: [],
+      settings3d: {
+        tilt: 8,
+        zLift: 14,
+        perspective: 1200,
+        glow: 0.35
+      },
+      importProgress: 0,
+      importStatusText: ""
+    };
+
+    let db = null;
+    let firestoreUnsubscribe = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function normalizeHqName(raw) {
+      const cleaned = String(raw || "").trim();
+      if (!cleaned) return null;
+      const lower = cleaned.toLowerCase().replace(/\s+/g, " ");
+      const aliases = {
+        "saikheda": "Saikheda",
+        "sainkheda": "Saikheda",
+        "banwari": "Banwari",
+        "deori": "Deori",
+        "devri": "Deori",
+        "piparpani": "Piparpani",
+        "pipariya kalan": "Pipariya Kalan",
+        "pipariya kala": "Pipariya Kalan",
+        "rampura 1": "Rampura 1",
+        "rampura-1": "Rampura 1",
+        "rampura 2": "Rampura 2",
+        "rampura-2": "Rampura 2",
+        "tumda 1": "Tumda 1",
+        "banwari 1": "Tumda 1",
+        "tumda 2": "Tumda 2",
+        "banwari 2": "Tumda 2"
+      };
+      if (aliases[lower]) return aliases[lower];
+      const exact = state.hqList.find(h => h.toLowerCase() === lower);
+      return exact || null;
+    }
+
+    function saveLocalState() {
+      try {
+        const payload = {
+          hqList: state.hqList,
+          villagesByHq: state.villagesByHq,
+          consumers: state.consumers,
+          settings3d: state.settings3d,
+          lastSyncAt: state.lastSyncAt
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Fallback if localStorage quota is exceeded for huge datasets
+        try {
+          localStorage.setItem(STORAGE_KEY + "_meta", JSON.stringify({
+            hqList: state.hqList,
+            villagesByHq: state.villagesByHq,
+            settings3d: state.settings3d,
+            count: state.consumers.length
+          }));
+        } catch (_) {}
+      }
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.hqList) && parsed.hqList.length === 9) {
+          state.hqList = parsed.hqList;
+        }
+        if (parsed.villagesByHq && typeof parsed.villagesByHq === "object") {
+          state.hqList.forEach(hq => {
+            if (!Array.isArray(state.villagesByHq[hq])) {
+              state.villagesByHq[hq] = Array.isArray(parsed.villagesByHq[hq])
+                ? parsed.villagesByHq[hq]
+                : [...(INITIAL_VILLAGES_BY_HQ[hq] || [])];
+            }
+          });
+        }
+        if (Array.isArray(parsed.consumers)) {
+          state.consumers = parsed.consumers;
+        }
+        if (parsed.settings3d) {
+          state.settings3d = { ...state.settings3d, ...parsed.settings3d };
+        }
+        if (parsed.lastSyncAt) {
+          state.lastSyncAt = parsed.lastSyncAt;
+        }
+      } catch (_) {}
+    }
+
+    function apply3dStyles() {
+      const root = document.documentElement;
+      root.style.setProperty("--tilt", `${state.settings3d.tilt}deg`);
+      root.style.setProperty("--z-lift", `${state.settings3d.zLift}px`);
+      root.style.setProperty("--perspective", `${state.settings3d.perspective}px`);
+      root.style.setProperty("--glow", String(state.settings3d.glow));
+    }
+
+    function syncRoleUI() {
+      const chip = document.getElementById("roleChip");
+      const sub = document.getElementById("drawerSubtitle");
+      if (chip) {
+        chip.textContent = state.isAdmin ? "Admin Mode" : "Employee (Read-Only)";
+        chip.className = state.isAdmin ? "role-chip admin" : "role-chip";
+      }
+      if (sub) {
+        sub.textContent = state.isAdmin
+          ? "Role: Admin (Full Access & Cloud Sync)"
+          : "Role: Employee (Read-Only View)";
+      }
+    }
+
+    // Firebase Cloud Sync
+    function initFirebase() {
+      try {
+        if (!window.firebase || !firebaseConfig.apiKey) {
+          state.cloudStatus = "Local Mode";
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        state.cloudStatus = "Firebase Connected";
+        updateSyncDot(true);
+
+        const metaRef = db.collection("saikheda_portal").doc("meta");
+        const chunksCol = db.collection("saikheda_portal_chunks");
+
+        firestoreUnsubscribe = metaRef.onSnapshot(async (docSnap) => {
+          if (!docSnap.exists) return;
+          const data = docSnap.data();
+          if (Array.isArray(data.hqList) && data.hqList.length === 9) {
+            state.hqList = data.hqList;
+          }
+          if (data.villagesByHq) {
+            state.villagesByHq = { ...state.villagesByHq, ...data.villagesByHq };
+          }
+          if (data.updatedAt) {
+            state.lastSyncAt = data.updatedAt;
+          }
+
+          if (typeof data.totalChunks === "number") {
+            const merged = [];
+            for (let i = 0; i < data.totalChunks; i++) {
+              const cSnap = await chunksCol.doc(`chunk_${i}`).get();
+              if (cSnap.exists && Array.isArray(cSnap.data().rows)) {
+                merged.push(...cSnap.data().rows);
+              }
+            }
+            if (merged.length > 0 || data.totalConsumers === 0) {
+              state.consumers = merged;
+              saveLocalState();
+              renderMain();
+            }
+          }
+          state.cloudStatus = "Live Synced";
+          renderDrawerIfOpen();
+        }, (err) => {
+          state.cloudStatus = "Cloud Listener Paused";
+          console.warn("Firestore snapshot error:", err);
+        });
+      } catch (err) {
+        state.cloudStatus = "Local Fallback";
+        updateSyncDot(false);
+      }
+    }
+
+    function updateSyncDot(ok) {
+      const dot = document.getElementById("syncDot");
+      if (!dot) return;
+      dot.style.background = ok ? "var(--ok)" : "var(--warn)";
+      dot.style.boxShadow = ok ? "0 0 12px var(--ok)" : "0 0 12px var(--warn)";
+    }
+
+    async function publishToCloud() {
+      if (!state.isAdmin) {
+        showToast("Admin login required to publish data.");
+        return false;
+      }
+      saveLocalState();
+      if (!db) {
+        state.lastSyncAt = new Date().toLocaleString();
+        showToast("Saved locally (Firebase unavailable).");
+        return true;
+      }
+      try {
+        state.cloudStatus = "Syncing to Cloud...";
+        renderDrawerIfOpen();
+        const batchSize = 400;
+        const rows = state.consumers;
+        const totalChunks = Math.ceil(rows.length / batchSize);
+
+        for (let i = 0; i < totalChunks; i++) {
+          const slice = rows.slice(i * batchSize, (i + 1) * batchSize);
+          await db.collection("saikheda_portal_chunks").doc(`chunk_${i}`).set({ rows: slice });
+          state.importProgress = Math.round(((i + 1) / totalChunks) * 100);
+          state.importStatusText = `Syncing cloud chunk ${i + 1} of ${totalChunks}...`;
+          renderDrawerIfOpen();
+        }
+
+        const nowStr = new Date().toLocaleString();
+        state.lastSyncAt = nowStr;
+        await db.collection("saikheda_portal").doc("meta").set({
+          hqList: state.hqList,
+          villagesByHq: state.villagesByHq,
+          totalConsumers: rows.length,
+          totalChunks: totalChunks,
+          updatedBy: "Lokendra Silawat",
+          updatedAt: nowStr
+        });
+
+        state.cloudStatus = "Synced to All Mobiles";
+        state.importProgress = 100;
+        state.importStatusText = `Synced ${rows.length.toLocaleString()} records to cloud.`;
+        renderDrawerIfOpen();
+        showToast("Data published & synced to devices.");
+        return true;
+      } catch (err) {
+        state.cloudStatus = "Cloud Write Error";
+        renderDrawerIfOpen();
+        showToast("Cloud sync error: check Firestore rules/connection.");
+        return false;
+      }
+    }
+
+    // Navigation Actions
+    function goHome() {
+      state.view = "home";
+      state.selectedHq = null;
+      state.selectedVillage = null;
+      state.selectedConsumerId = null;
+      state.searchQuery = "";
+      renderMain();
+    }
+
+    function openHeadquartersStage() {
+      state.view = "hqs";
+      state.selectedHq = null;
+      state.selectedVillage = null;
+      state.selectedConsumerId = null;
+      renderMain();
+    }
+
+    function selectHeadquarters(hqName) {
+      const normalized = normalizeHqName(hqName);
+      if (!normalized) return;
+      state.selectedHq = normalized;
+      state.selectedVillage = null;
+      state.selectedConsumerId = null;
+      state.searchQuery = "";
+      state.view = "villages";
+      renderMain();
+    }
+
+    function selectVillage(villageName) {
+      if (!state.selectedHq) return;
+      state.selectedVillage = villageName;
+      state.selectedConsumerId = null;
+      state.searchQuery = "";
+      state.view = "consumers";
+      renderMain();
+    }
+
+    function selectConsumer(consumerId) {
+      state.selectedConsumerId = consumerId;
+      state.view = "detail";
+      renderMain();
+    }
+
+    function updateSearchQuery(val) {
+      state.searchQuery = val || "";
+      renderMain();
+      const input = document.getElementById("consumerSearchInput");
+      if (input) {
+        input.focus();
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      }
+    }
+
+    // Drawer Controls
+    function openSettingsDrawer(tabName) {
+      if (tabName) state.activeSettingsTab = tabName;
+      const backdrop = document.getElementById("settingsDrawer");
+      if (backdrop) {
+        backdrop.classList.add("open");
+        renderDrawer();
+      }
+    }
+
+    function closeSettingsDrawer() {
+      const backdrop = document.getElementById("settingsDrawer");
+      if (backdrop) backdrop.classList.remove("open");
+    }
+
+    function backdropClose(e) {
+      if (e.target && e.target.id === "settingsDrawer") {
+        closeSettingsDrawer();
+      }
+    }
+
+    function switchSettingsTab(tab) {
+      state.activeSettingsTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+      });
+      renderDrawer();
+    }
+
+    function renderDrawerIfOpen() {
+      const backdrop = document.getElementById("settingsDrawer");
+      if (backdrop && backdrop.classList.contains("open")) {
+        renderDrawer();
+      }
+    }
+
+    // Admin Auth
+    function loginAdmin() {
+      const inp = document.getElementById("adminPassInput");
+      const code = (inp ? inp.value : "").trim();
+      if (ADMIN_PASSCODES.includes(code)) {
+        state.isAdmin = true;
+        syncRoleUI();
+        renderDrawer();
+        renderMain();
+        showToast("Admin mode unlocked.");
+      } else {
+        showToast("Invalid admin passcode.");
+      }
+    }
+
+    function logoutAdmin() {
+      state.isAdmin = false;
+      syncRoleUI();
+      renderDrawer();
+      renderMain();
+      showToast("Switched to Employee (Read-Only) mode.");
+    }
+
+    // HQ & Village Management (Admin Only)
+    function renameHeadquarters(oldName, newName) {
+      if (!state.isAdmin) return showToast("Admin access required.");
+      const idx = state.hqList.indexOf(oldName);
+      const trimmed = String(newName || "").trim();
+      if (idx === -1 || !trimmed) return;
+      state.hqList[idx] = trimmed;
+      state.villagesByHq[trimmed] = state.villagesByHq[oldName] || [];
+      delete state.villagesByHq[oldName];
+      state.consumers.forEach(c => {
+        if (c.hq === oldName) c.hq = trimmed;
+      });
+      if (state.selectedHq === oldName) state.selectedHq = trimmed;
+      saveLocalState();
+      renderMain();
+      renderDrawer();
+      showToast(`Renamed "${oldName}" to "${trimmed}".`);
+    }
+
+    function addVillageToHq(hqName, villageName) {
+      if (!state.isAdmin) return showToast("Admin access required.");
+      const v = String(villageName || "").trim().toUpperCase();
+      if (!hqName || !v) return showToast("Enter a village name.");
+      if (!Array.isArray(state.villagesByHq[hqName])) {
+        state.villagesByHq[hqName] = [];
+      }
+      if (!state.villagesByHq[hqName].includes(v)) {
+        state.villagesByHq[hqName].push(v);
+        saveLocalState();
+        renderMain();
+        renderDrawer();
+        showToast(`Added village "${v}" under ${hqName}.`);
+      } else {
+        showToast("Village already exists in this headquarters.");
+      }
+    }
+
+    // Smart Auto-Detector for CSV / TSV / TXT (handles 17,000+ rows cleanly)
+    function parseDelimitedText(text) {
+      const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim().length > 0);
+      if (!lines.length) return [];
+
+      const firstLine = lines[0];
+      const tabCount = (firstLine.match(/\t/g) || []).length;
+      const pipeCount = (firstLine.match(/\|/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delimiter = tabCount >= commaCount && tabCount >= pipeCount
+        ? "\t"
+        : (pipeCount > commaCount ? "|" : ",");
+
+      function splitLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (ch === delimiter && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
+
+      const parsedRows = lines.map(splitLine);
+      // Detect header row in first 10 rows
+      let headerIdx = 0;
+      let bestScore = -1;
+      for (let r = 0; r < Math.min(10, parsedRows.length); r++) {
+        const joined = parsedRows[r].join(" ").toLowerCase();
+        let score = 0;
+        ["name", "consumer", "village", "gram", "hq", "headquarter", "mobile", "phone", "bill", "arrear", "due", "meter", "account", "ivrs"].forEach(k => {
+          if (joined.includes(k)) score++;
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          headerIdx = r;
+        }
+      }
+
+      const headers = parsedRows[headerIdx].map((h, i) => h || `col_${i}`);
+      const dataRows = parsedRows.slice(headerIdx + 1);
+      return { headers, dataRows };
+    }
+
+    function autoMapColumns(headers, sampleRows) {
+      const map = {
+        consumerId: -1,
+        name: -1,
+        village: -1,
+        hq: -1,
+        mobile: -1,
+        meterNo: -1,
+        billAmount: -1,
+        arrears: -1,
+        status: -1
+      };
+
+      headers.forEach((h, idx) => {
+        const k = String(h).toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (map.consumerId === -1 && /(id|ivrs|acc|account|consumerno|scno|no)/.test(k) && !/meter|mob|phone/.test(k)) {
+          map.consumerId = idx;
+        }
+        if (map.name === -1 && /(name|consumername|customer|holder|owner)/.test(k)) {
+          map.name = idx;
+        }
+        if (map.village === -1 && /(village|gram|gaon|mohalla|ward)/.test(k)) {
+          map.village = idx;
+        }
+        if (map.hq === -1 && /(hq|headquarter|headquarters|dc|center|centre|vitran|substation)/.test(k)) {
+          map.hq = idx;
+        }
+        if (map.mobile === -1 && /(mobile|mob|phone|contact|cell)/.test(k)) {
+          map.mobile = idx;
+        }
+        if (map.meterNo === -1 && /(meter|mtr)/.test(k)) {
+          map.meterNo = idx;
+        }
+        if (map.arrears === -1 && /(arrear|arrears|balance|pending|dues|due)/.test(k)) {
+          map.arrears = idx;
+        }
+        if (map.billAmount === -1 && /(bill|amount|charge|total|amt)/.test(k)) {
+          map.billAmount = idx;
+        }
+        if (map.status === -1 && /(status|state|conn)/.test(k)) {
+          map.status = idx;
+        }
+      });
+
+      // Fallback value pattern detection for unmapped columns
+      const colCount = headers.length;
+      for (let c = 0; c < colCount; c++) {
+        if (Object.values(map).includes(c)) continue;
+        const vals = sampleRows.slice(0, 25).map(r => String(r[c] || "").trim()).filter(Boolean);
+        if (!vals.length) continue;
+
+        const phoneMatches = vals.filter(v => /^[6-9]\d{9}$/.test(v.replace(/\D/g, ""))).length;
+        if (map.mobile === -1 && phoneMatches >= Math.ceil(vals.length * 0.5)) {
+          map.mobile = c;
+          continue;
+        }
+
+        const villageHit = vals.find(v => {
+          const up = v.toUpperCase();
+          return Object.values(state.villagesByHq).some(list => list.includes(up));
+        });
+        if (map.village === -1 && villageHit) {
+          map.village = c;
+          continue;
+        }
+
+        const hqHit = vals.find(v => normalizeHqName(v) !== null);
+        if (map.hq === -1 && hqHit) {
+          map.hq = c;
+          continue;
+        }
+      }
+
+      if (map.name === -1 && colCount > 0) map.name = 0;
+      return map;
+    }
+
+    function inferHqFromVillage(villageName) {
+      const up = String(villageName || "").trim().toUpperCase();
+      if (!up) return null;
+      for (const hq of state.hqList) {
+        const list = state.villagesByHq[hq] || [];
+        if (list.includes(up)) return hq;
+      }
+      return null;
+    }
+
+    async function handleBulkFileUpload(event) {
+      if (!state.isAdmin) {
+        showToast("Please log in as Admin first.");
+        return;
+      }
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const replaceMode = document.getElementById("replaceExistingCheck")?.checked !== false;
+      state.importProgress = 5;
+      state.importStatusText = `Reading ${file.name}...`;
+      renderDrawer();
+
+      const text = await file.text();
+      const { headers, dataRows } = parseDelimitedText(text);
+      if (!dataRows || !dataRows.length) {
+        state.importStatusText = "No data rows detected in file.";
+        renderDrawer();
+        return;
+      }
+
+      const colMap = autoMapColumns(headers, dataRows);
+      const imported = [];
+      const chunkSize = 1500;
+
+      for (let start = 0; start < dataRows.length; start += chunkSize) {
+        const end = Math.min(start + chunkSize, dataRows.length);
+        for (let i = start; i < end; i++) {
+          const row = dataRows[i];
+          const rawName = colMap.name >= 0 ? String(row[colMap.name] || "").trim() : "";
+          if (!rawName) continue;
+
+          const rawVillage = colMap.village >= 0 ? String(row[colMap.village] || "").trim().toUpperCase() : "GENERAL";
+          const rawHq = colMap.hq >= 0 ? normalizeHqName(row[colMap.hq]) : null;
+          const resolvedHq = rawHq || inferHqFromVillage(rawVillage) || state.selectedHq || state.hqList[0];
+
+          if (rawVillage && rawVillage !== "GENERAL") {
+            if (!Array.isArray(state.villagesByHq[resolvedHq])) {
+              state.villagesByHq[resolvedHq] = [];
+            }
+            if (!state.villagesByHq[resolvedHq].includes(rawVillage)) {
+              state.villagesByHq[resolvedHq].push(rawVillage);
+            }
+          }
+
+          const cid = colMap.consumerId >= 0 && row[colMap.consumerId]
+            ? String(row[colMap.consumerId]).trim()
+            : `CON-${i + 1}`;
+
+          const mobile = colMap.mobile >= 0 ? String(row[colMap.mobile] || "").trim() : "-";
+          const meterNo = colMap.meterNo >= 0 ? String(row[colMap.meterNo] || "").trim() : "-";
+          const billRaw = colMap.billAmount >= 0 ? parseFloat(String(row[colMap.billAmount] || "0").replace(/[^0-9.-]/g, "")) : 0;
+          const arrearRaw = colMap.arrears >= 0 ? parseFloat(String(row[colMap.arrears] || "0").replace(/[^0-9.-]/g, "")) : 0;
+          const status = colMap.status >= 0 && row[colMap.status] ? String(row[colMap.status]).trim() : "Active";
+
+          const extraFields = {};
+          headers.forEach((h, idx) => {
+            if (!Object.values(mapToArray(colMap)).includes(idx) && row[idx]) {
+              extraFields[h] = row[idx];
+            }
+          });
+
+          imported.push({
+            id: `${cid}_${i}`,
+            consumerId: cid,
+            name: rawName,
+            hq: resolvedHq,
+            village: rawVillage || "GENERAL",
+            mobile,
+            meterNo,
+            billAmount: Number.isFinite(billRaw) ? billRaw : 0,
+            arrears: Number.isFinite(arrearRaw) ? arrearRaw : 0,
+            status,
+            extraFields
+          });
+        }
+
+        state.importProgress = Math.min(85, Math.round((end / dataRows.length) * 80) + 5);
+        state.importStatusText = `Auto-detected ${imported.length.toLocaleString()} of ${dataRows.length.toLocaleString()} rows...`;
+        renderDrawer();
+        await new Promise(r => setTimeout(r, 0));
+      }
+
+      state.consumers = replaceMode ? imported : [...state.consumers, ...imported];
+      saveLocalState();
+      renderMain();
+
+      const autoSync = document.getElementById("autoSyncCloudCheck")?.checked !== false;
+      if (autoSync && db) {
+        await publishToCloud();
+      } else {
+        state.importProgress = 100;
+        state.importStatusText = `Imported ${imported.length.toLocaleString()} consumer records.`;
+        renderDrawer();
+      }
+      event.target.value = "";
+    }
+
+    function mapToArray(m) {
+      return [m.consumerId, m.name, m.village, m.hq, m.mobile, m.meterNo, m.billAmount, m.arrears, m.status];
+    }
+
+    async function deleteAllConsumers() {
+      if (!state.isAdmin) return showToast("Admin access required.");
+      state.consumers = [];
+      saveLocalState();
+      renderMain();
+      renderDrawer();
+      showToast("All consumer records cleared.");
+    }
+
+    // Rendering Views
+    function renderMain() {
+      const main = document.getElementById("mainStage");
+      if (!main) return;
+
+      if (state.view === "home") {
+        main.innerHTML = `
+          <section class="home-wrap">
+            <div class="home-card card-3d-inner">
+              <h1 class="center-name">Saikheda Distribution Center</h1>
+              <button type="button" class="btn btn-primary hq-launch-btn" id="homeHqBtn" onclick="openHeadquartersStage()">
+                Headquarters
+              </button>
+              <p class="creator-credit">Created by Lokendra Silawat</p>
+            </div>
+          </section>
+        `;
+        return;
+      }
+
+      if (state.view === "hqs") {
+        const cardsHtml = state.hqList.map((hq, index) => {
+          const vCount = (state.villagesByHq[hq] || []).length;
+          const cCount = state.consumers.filter(c => c.hq === hq).length;
+          return `
+            <div class="card-3d">
+              <div class="card-3d-inner">
+                <button type="button" class="tile-btn" onclick="selectHeadquarters('${escapeJs(hq)}')">
+                  <span class="tile-kicker">Headquarters #${index + 1}</span>
+                  <span class="tile-name">${escapeHtml(hq)}</span>
+                  <span class="tile-meta">${vCount} Villages • ${cCount.toLocaleString()} Consumers</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        main.innerHTML = `
+          <div class="stage-bar">
+            <div>
+              <h2 class="stage-title">Headquarters (9)</h2>
+              <p class="stage-sub">Select a headquarters to view its villages.</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="goHome()">Back to Home</button>
+          </div>
+          <div class="grid-cards">${cardsHtml}</div>
+        `;
+        return;
+      }
+
+      if (state.view === "villages") {
+        const hq = state.selectedHq;
+        const villages = state.villagesByHq[hq] || [];
+        const cardsHtml = villages.length
+          ? villages.map(v => {
+              const count = state.consumers.filter(c => c.hq === hq && c.village.toUpperCase() === v.toUpperCase()).length;
+              return `
+                <div class="card-3d">
+                  <div class="card-3d-inner">
+                    <button type="button" class="tile-btn" onclick="selectVillage('${escapeJs(v)}')">
+                      <span class="tile-kicker">${escapeHtml(hq)}</span>
+                      <span class="tile-name">${escapeHtml(v)}</span>
+                      <span class="tile-meta">${count.toLocaleString()} Consumers</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `
+            <div class="empty-box" style="grid-column: 1 / -1;">
+              <p style="font-weight:600;margin-bottom:6px;">No villages added under ${escapeHtml(hq)} yet.</p>
+              <p style="font-size:0.86rem;">${state.isAdmin ? "Open Settings → HQs & Villages to add village names or upload a sheet." : "Contact Admin to add villages for this headquarters."}</p>
+            </div>
+          `;
+
+        main.innerHTML = `
+          <div class="stage-bar">
+            <div>
+              <h2 class="stage-title">${escapeHtml(hq)} — Villages</h2>
+              <p class="stage-sub">Other headquarters are hidden. Choose a village to open Headquarters Summary and consumer search.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="openHeadquartersStage()">All 9 Headquarters</button>
+              <button type="button" class="btn btn-sm" onclick="goHome()">Home</button>
+            </div>
+          </div>
+          <div class="grid-cards">${cardsHtml}</div>
+        `;
+        return;
+      }
+
+      if (state.view === "consumers") {
+        const hq = state.selectedHq;
+        const village = state.selectedVillage;
+        const hqConsumers = state.consumers.filter(c => c.hq === hq);
+        const villageConsumers = hqConsumers.filter(c => c.village.toUpperCase() === String(village || "").toUpperCase());
+        const totalHqArrears = hqConsumers.reduce((sum, c) => sum + (Number(c.arrears) || 0), 0);
+        const totalHqBill = hqConsumers.reduce((sum, c) => sum + (Number(c.billAmount) || 0), 0);
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = q
+          ? villageConsumers.filter(c =>
+              String(c.name || "").toLowerCase().includes(q) ||
+              String(c.consumerId || "").toLowerCase().includes(q) ||
+              String(c.meterNo || "").toLowerCase().includes(q) ||
+              String(c.mobile || "").toLowerCase().includes(q)
+            )
+          : villageConsumers;
+
+        const listHtml = filtered.length
+          ? filtered.map(c => `
+              <div class="card-3d">
+                <div class="card-3d-inner">
+                  <button type="button" class="tile-btn" onclick="selectConsumer('${escapeJs(c.id)}')">
+                    <span class="tile-kicker">ID: ${escapeHtml(c.consumerId)}</span>
+                    <span class="tile-name">${escapeHtml(c.name)}</span>
+                    <span class="tile-meta">Meter: ${escapeHtml(c.meterNo)} • Arrears: ₹${Number(c.arrears || 0).toLocaleString()}</span>
+                  </button>
+                </div>
+              </div>
+            `).join("")
+          : `
+            <div class="empty-box" style="grid-column: 1 / -1;">
+              <p style="font-weight:600;">${villageConsumers.length === 0 ? "No consumers in this village yet." : "No matching consumer found."}</p>
+              <p style="font-size:0.86rem;margin-top:4px;">${villageConsumers.length === 0 ? "Admin can upload consumer records in Settings → 17,000+ Data." : "Try searching another consumer name or ID."}</p>
+            </div>
+          `;
+
+        main.innerHTML = `
+          <div class="stage-bar">
+            <div>
+              <h2 class="stage-title">${escapeHtml(village)}</h2>
+              <p class="stage-sub">Headquarters: ${escapeHtml(hq)} (other villages hidden)</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="selectHeadquarters('${escapeJs(hq)}')">Back to Villages</button>
+              <button type="button" class="btn btn-sm" onclick="openHeadquartersStage()">All Headquarters</button>
+            </div>
+          </div>
+
+          <section class="summary-box" aria-label="Headquarters Summary">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div style="font-weight:700;font-size:1rem;color:#7dd3fc;">Headquarters Summary — ${escapeHtml(hq)}</div>
+              <div style="font-size:0.8rem;color:var(--muted);">Active Village: ${escapeHtml(village)}</div>
+            </div>
+            <div class="summary-grid">
+              <div class="stat-pill">
+                <div class="stat-label">Villages in HQ</div>
+                <div class="stat-val">${(state.villagesByHq[hq] || []).length}</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-label">HQ Total Consumers</div>
+                <div class="stat-val">${hqConsumers.length.toLocaleString()}</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-label">Village Consumers</div>
+                <div class="stat-val">${villageConsumers.length.toLocaleString()}</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-label">HQ Billed Amount</div>
+                <div class="stat-val">₹${totalHqBill.toLocaleString()}</div>
+              </div>
+              <div class="stat-pill">
+                <div class="stat-label">HQ Total Arrears</div>
+                <div class="stat-val" style="color:#fca5a5;">₹${totalHqArrears.toLocaleString()}</div>
+              </div>
+            </div>
+          </section>
+
+          <div class="search-panel">
+            <input
+              type="search"
+              id="consumerSearchInput"
+              class="search-input"
+              placeholder="Search consumer name in ${escapeHtml(village)}..."
+              value="${escapeHtml(state.searchQuery)}"
+              oninput="updateSearchQuery(this.value)"
+            />
+            ${state.searchQuery ? `<button type="button" class="btn" onclick="updateSearchQuery('')">Clear</button>` : ""}
+          </div>
+
+          <div class="grid-cards">${listHtml}</div>
+        `;
+        return;
+      }
+
+      if (state.view === "detail") {
+        const consumer = state.consumers.find(c => c.id === state.selectedConsumerId);
+        if (!consumer) {
+          state.view = "consumers";
+          renderMain();
+          return;
+        }
+
+        const extraEntries = Object.entries(consumer.extraFields || {});
+        const extraHtml = extraEntries.map(([k, v]) => `
+          <div class="field-box">
+            <div class="field-label">${escapeHtml(k)}</div>
+            <div class="field-value">${escapeHtml(String(v))}</div>
+          </div>
+        `).join("");
+
+        main.innerHTML = `
+          <div class="stage-bar">
+            <div>
+              <h2 class="stage-title">${escapeHtml(consumer.name)}</h2>
+              <p class="stage-sub">Consumer ID: ${escapeHtml(consumer.consumerId)} • ${escapeHtml(consumer.village)} (${escapeHtml(consumer.hq)})</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" onclick="selectVillage('${escapeJs(consumer.village)}')">Back to Search</button>
+              <button type="button" class="btn btn-sm" onclick="goHome()">Home</button>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div style="font-weight:700;font-size:1.05rem;color:#7dd3fc;">Complete Consumer Information</div>
+            <div class="detail-grid">
+              <div class="field-box">
+                <div class="field-label">Consumer Name</div>
+                <div class="field-value">${escapeHtml(consumer.name)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Consumer / IVRS ID</div>
+                <div class="field-value">${escapeHtml(consumer.consumerId)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Headquarters</div>
+                <div class="field-value">${escapeHtml(consumer.hq)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Village</div>
+                <div class="field-value">${escapeHtml(consumer.village)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Meter Number</div>
+                <div class="field-value">${escapeHtml(consumer.meterNo)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Mobile Number</div>
+                <div class="field-value">${escapeHtml(consumer.mobile)}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Bill Amount</div>
+                <div class="field-value">₹${Number(consumer.billAmount || 0).toLocaleString()}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Arrears / Pending</div>
+                <div class="field-value" style="color:#fca5a5;">₹${Number(consumer.arrears || 0).toLocaleString()}</div>
+              </div>
+              <div class="field-box">
+                <div class="field-label">Connection Status</div>
+                <div class="field-value">${escapeHtml(consumer.status)}</div>
+              </div>
+              ${extraHtml}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderDrawer() {
+      const body = document.getElementById("drawerBody");
+      if (!body) return;
+      const tab = state.activeSettingsTab;
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tab);
+      });
+
+      if (tab === "admin") {
+        body.innerHTML = `
+          <div class="section-box">
+            <div class="section-title">Admin Access Control</div>
+            ${
+              state.isAdmin
+                ? `
+                  <p style="font-size:0.86rem;color:#86efac;margin-bottom:10px;">Admin mode is active. You can upload data, manage HQs & villages, and sync to devices.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="publishToCloud()">Sync Data to Cloud</button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="logoutAdmin()">Lock (Employee Read-Only)</button>
+                  </div>
+                `
+                : `
+                  <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">Employees browse in Read-Only mode. Enter Admin passcode to manage data.</p>
+                  <input type="password" id="adminPassInput" class="input-ctrl" placeholder="Enter Admin Passcode" />
+                  <button type="button" class="btn btn-primary btn-sm" onclick="loginAdmin()">Unlock Admin Mode</button>
+                `
+            }
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">Cloud Sync Status</div>
+            <p style="font-size:0.85rem;color:var(--muted);">Project: <strong>saikheda-dc</strong></p>
+            <p style="font-size:0.85rem;color:var(--muted);">Status: <strong>${escapeHtml(state.cloudStatus)}</strong></p>
+            <p style="font-size:0.85rem;color:var(--muted);">Total Consumers Loaded: <strong>${state.consumers.length.toLocaleString()}</strong></p>
+            <p style="font-size:0.85rem;color:var(--muted);">Last Sync: <strong>${escapeHtml(state.lastSyncAt || "Not synced yet")}</strong></p>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "data") {
+        if (!state.isAdmin) {
+          body.innerHTML = `
+            <div class="empty-box">
+              <p style="font-weight:700;margin-bottom:6px;">Admin Login Required</p>
+              <p style="font-size:0.85rem;margin-bottom:12px;">Switch to <strong>Admin & Cloud</strong> tab and unlock Admin mode to import 17,000+ records.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchSettingsTab('admin')">Go to Admin Login</button>
+            </div>
+          `;
+          return;
+        }
+
+        body.innerHTML = `
+          <div class="section-box">
+            <div class="section-title">Smart Auto-Detect Bulk Import (17,000+ Consumers)</div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+              Upload a CSV, TSV, or TXT export of your consumer sheet. Columns in any order are auto-detected and mapped to their fields and villages.
+            </p>
+            <input type="file" id="bulkFileInput" class="input-ctrl" accept=".csv,.tsv,.txt" onchange="handleBulkFileUpload(event)" />
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);margin:6px 0;">
+              <input type="checkbox" id="replaceExistingCheck" checked /> Replace existing consumer list on import
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--muted);margin:6px 0 10px;">
+              <input type="checkbox" id="autoSyncCloudCheck" checked /> Automatically publish to Firebase cloud after import
+            </label>
+            <div class="progress-wrap">
+              <div class="progress-bar" style="width:${state.importProgress}%"></div>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(state.importStatusText || `${state.consumers.length.toLocaleString()} records currently stored`)}</div>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">Clear Records</div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteAllConsumers()">Delete All Consumers</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "hq") {
+        if (!state.isAdmin) {
+          body.innerHTML = `
+            <div class="empty-box">
+              <p style="font-weight:700;margin-bottom:6px;">Admin Login Required</p>
+              <p style="font-size:0.85rem;margin-bottom:12px;">Unlock Admin mode to rename headquarters or add village names.</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchSettingsTab('admin')">Go to Admin Login</button>
+            </div>
+          `;
+          return;
+        }
+
+        const hqOptions = state.hqList.map(h => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join("");
+        body.innerHTML = `
+          <div class="section-box">
+            <div class="section-title">Add Village to Headquarters</div>
+            <select id="addVillageHqSelect" class="select-ctrl">${hqOptions}</select>
+            <input type="text" id="newVillageNameInput" class="input-ctrl" placeholder="Enter new village name (e.g. RAMPURA)" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="addVillageToHq(document.getElementById('addVillageHqSelect').value, document.getElementById('newVillageNameInput').value)">Add Village</button>
+          </div>
+
+          <div class="section-box">
+            <div class="section-title">Rename Headquarters</div>
+            <select id="renameHqSelect" class="select-ctrl">${hqOptions}</select>
+            <input type="text" id="renameHqNewInput" class="input-ctrl" placeholder="New headquarters name" />
+            <button type="button" class="btn btn-sm" onclick="renameHeadquarters(document.getElementById('renameHqSelect').value, document.getElementById('renameHqNewInput').value)">Save Name</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "3d") {
+        body.innerHTML = `
+          <div class="section-box">
+            <div class="section-title">3D Depth & Visual Controls</div>
+            <div class="control-row">
+              <label><span>3D Card Tilt</span><span>${state.settings3d.tilt}deg</span></label>
+              <input type="range" min="0" max="22" value="${state.settings3d.tilt}" oninput="state.settings3d.tilt=Number(this.value);apply3dStyles();saveLocalState();renderDrawer();" />
+            </div>
+            <div class="control-row">
+              <label><span>Z-Axis Lift</span><span>${state.settings3d.zLift}px</span></label>
+              <input type="range" min="0" max="36" value="${state.settings3d.zLift}" oninput="state.settings3d.zLift=Number(this.value);apply3dStyles();saveLocalState();renderDrawer();" />
+            </div>
+            <div class="control-row">
+              <label><span>Scene Perspective</span><span>${state.settings3d.perspective}px</span></label>
+              <input type="range" min="600" max="2200" step="50" value="${state.settings3d.perspective}" oninput="state.settings3d.perspective=Number(this.value);apply3dStyles();saveLocalState();renderDrawer();" />
+            </div>
+            <div class="control-row">
+              <label><span>Ambient Glow</span><span>${Math.round(state.settings3d.glow * 100)}%</span></label>
+              <input type="range" min="0" max="1" step="0.05" value="${state.settings3d.glow}" oninput="state.settings3d.glow=Number(this.value);apply3dStyles();saveLocalState();renderDrawer();" />
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "profile") {
+        body.innerHTML = `
+          <div class="section-box">
+            <div class="section-title">Distribution Center Profile</div>
+            <p style="font-size:0.88rem;margin-bottom:6px;"><strong>Center:</strong> Saikheda Distribution Center</p>
+            <p style="font-size:0.88rem;margin-bottom:6px;"><strong>Created by:</strong> Lokendra Silawat</p>
+            <p style="font-size:0.88rem;margin-bottom:6px;"><strong>Headquarters Count:</strong> ${state.hqList.length}</p>
+            <p style="font-size:0.88rem;color:var(--muted);">Share the hosted portal URL with field employees. Employees view data in Read-Only mode without edit or delete permissions.</p>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'");
+    }
+
+    // Boot
+    loadLocalState();
+    apply3dStyles();
+    syncRoleUI();
+    renderMain();
+    initFirebase();
+  </script>
+</body>
+</html>
