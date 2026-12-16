@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Saikheda Distribution Center — 3D Consumer Portal</title>
+  <style>
+    :root {
+      --bg-0: #050912;
+      --bg-1: #0b1424;
+      --panel: rgba(14, 24, 44, 0.94);
+      --panel-2: rgba(20, 34, 62, 0.96);
+      --border: rgba(148, 184, 255, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.48);
+      --text: #f1f6ff;
+      --muted: #9ab0d4;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --tilt: 8deg;
+      --z-lift: 14px;
+      --perspective: 1200px;
+      --glow: 0.35;
+      --radius: 20px;
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(14, 165, 233, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 85% 82%, rgba(99, 102, 241, 0.2) 0%, transparent 48%),
+        var(--bg-0);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    .scene-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      perspective: var(--perspective);
+    }
+
+    .grid-3d {
+      position: absolute;
+      width: 180%;
+      height: 180%;
+      left: -40%;
+      top: -20%;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.065) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: rotateX(62deg) translateZ(-90px);
+      opacity: calc(0.3 + var(--glow) * 0.5);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: calc(0.16 + var(--glow) * 0.3);
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 320px; height: 320px;
+      top: 4%; right: 6%;
+      background: rgba(56, 189, 248, 0.55);
+    }
+
+    .orb-2 {
+      width: 360px; height: 360px;
+      bottom: 4%; left: 5%;
+      background: rgba(99, 102, 241, 0.5);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+      flex-shrink: 0;
+    }
+
+    .brand-mini-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-chip {
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .role-chip.admin {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(186, 230, 253, 0.45);
+      box-shadow: 0 12px 28px rgba(14, 165, 233, calc(0.2 + var(--glow) * 0.25));
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-sm { padding: 8px 12px; font-size: 0.82rem; border-radius: 11px; }
+
+    .card-3d {
+      perspective: var(--perspective);
+    }
+
+    .card-3d-inner {
+      background: linear-gradient(155deg, rgba(23, 39, 70, 0.94), rgba(10, 18, 35, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (hover: hover) {
+      .card-3d:hover .card-3d-inner {
+        border-color: var(--border-strong);
+        transform: rotateX(calc(var(--tilt) * -0.45)) rotateY(calc(var(--tilt) * 0.55)) translateZ(var(--z-lift));
+        box-shadow: 0 26px 56px rgba(2, 132, 199, calc(0.14 + var(--glow) * 0.25));
+      }
+    }
+
+    .home-wrap {
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .home-card {
+      position: relative;
+      width: 100%;
+      max-width: 620px;
+      padding: 46px 28px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(22, 38, 70, 0.94), rgba(9, 16, 32, 0.97));
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      border-radius: 28px;
+      box-shadow:
+        0 28px 68px rgba(0, 0, 0, 0.58),
+        0 0 48px rgba(56, 189, 248, calc(0.1 + var(--glow) * 0.2)),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .home-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 18px;
+    }
+
+    .center-name {
+      font-size: clamp(1.7rem, 4.5vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: #ffffff;
+      background: linear-gradient(95deg, #ffffff 10%, #7dd3fc 55%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+
+    .home-sub {
+      font-size: 0.93rem;
+      color: var(--muted);
+      max-width: 440px;
+      margin: 0 auto 26px;
+    }
+
+    .hq-launch-btn {
+      font-size: 1.06rem;
+      padding: 15px 38px;
+      border-radius: 15px;
+      margin-bottom: 26px;
+    }
+
+    .creator-credit {
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 184, 255, 0.14);
+    }
+
+    .stage-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stage-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .stage-sub {
+      color: var(--muted);
+      font-size: 0.87rem;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .tile-btn {
+      width: 100%;
+      text-align: left;
+      padding: 18px 20px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tile-kicker {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tile-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .tile-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .summary-box {
+      padding: 18px;
+      border-radius: var(--radius);
+      background: linear-gradient(145deg, rgba(20, 36, 66, 0.94), rgba(10, 19, 36, 0.97));
+      border: 1px solid var(--border-strong);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-pill {
+      padding: 11px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .stat-label { font-size: 0.75rem; color: var(--muted); }
+    .stat-val { font-size: 1.1rem; font-weight: 700; margin-top: 2px; }
+
+    .search-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .result-badge {
+      font-size: 0.82rem;
+      color: #bae6fd;
+      padding: 8px 12px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      white-space: nowrap;
+    }
+
+    .detail-card {
+      padding: 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(155deg, rgba(20, 36, 66, 0.96), rgba(10, 18, 34, 0.98));
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .field-box {
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+
+    .field-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+    .field-value { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
+
+    .drawer-backdrop {
+      display: none;
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 15, 0.8);
+      z-index: 9999;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 520px;
+      height: 100%;
+      background: #0b1324;
+      border-left: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 28, 52, 0.95);
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: rgba(11, 19, 36, 0.98);
+    }
+
+    .tab-btn {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: var(--text);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px 16px 32px;
+    }
+
+    .section-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #bae6fd;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 184, 255, 0.12);
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .toggle-item:last-child { margin-bottom: 0; }
+
+    .control-row {
+      margin-bottom: 12px;
+    }
+
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .input-ctrl, .select-ctrl {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #101d36;
+      color: var(--text);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-box {
+      padding: 26px 18px;
+      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.025);
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f203d;
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10050;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    @media (max-width: 600px) {
+      .app-shell { padding: 12px 12px 44px; }
+      .home-card { padding: 34px 18px; border-radius: 22px; }
+      .role-chip { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene-bg" aria-hidden="true">
+    <div class="grid-3d" id="grid3d"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mini">
+        <span class="pulse-dot" id="syncDot"></span>
+        <span class="brand-mini-title">Saikheda Distribution Center</span>
+        <span class="role-chip" id="roleChip">Employee (Read-Only)</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-sm" id="navHomeBtn" onclick="goHome()">Home</button>
+        <button type="button" class="btn btn-primary btn-sm" id="openSettingsBtn" onclick="openSettingsDrawer('admin')">Settings</button>
+      </div>
+    </header>
+
+    <main id="mainStage">
+      <section class="home-wrap">
+        <div class="home-card">
+          <div class="home-badge">9 Headquarters • Fast Consumer Lookup</div>
+          <h1 class="center-name">Saikheda Distribution Center</h1>
+          <p class="home-sub">Instant village-wise consumer ledger portal with live visibility controls and cloud sync.</p>
+          <button type="button" class="btn btn-primary hq-launch-btn" id="homeHqBtn" onclick="openHeadquartersStage()">
+            Headquarters
+          </button>
+          <p class="creator-credit">Created by Lokendra Silawat</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="settingsDrawer" onclick="backdropClose(event)">
+    <aside class="drawer-panel" role="dialog" aria-label="Settings">
+      <div class="drawer-head">
+        <div>
+          <div style="font-weight:700;font-size:1rem;">Portal Settings</div>
+          <div style="font-size:0.76rem;color:var(--muted);" id="drawerSubtitle">Role: Employee (Read-Only)</div>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeDrawerBtn" onclick="closeSettingsDrawer()">Close</button>
+      </div>
+
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="admin" onclick="switchSettingsTab('admin')">Admin & Cloud</button>
+        <button type="button" class="tab-btn" data-tab="data" onclick="switchSettingsTab('data')">17,000+ Data</button>
+        <button type="button" class="tab-btn" data-tab="hq" onclick="switchSettingsTab('hq')">HQs & Villages</button>
+        <button type="button" class="tab-btn" data-tab="3d" onclick="switchSettingsTab('3d')">3D & View</button>
+        <button type="button" class="tab-btn" data-tab="profile" onclick="switchSettingsTab('profile')">Profile</button>
+      </div>
+
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toastEl"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCBDM5ku75CtuDHfSCQuGFmJB85VipaKHo",
+      authDomain: "saikheda-dc.firebaseapp.com",
+      projectId: "saikheda-dc",
+      storageBucket: "saikheda-dc.firebasestorage.app",
+      messagingSenderId: "1098151599857",
+      appId: "1:1098151599857:web:575c18b78d5f2761b45350",
+      measurementId: "G-WK86RT3VPP"
+    };
+
+    const ADMIN_PASSCODES = ["2026", "admin2026"];
+    const STORAGE_KEY = "saikheda_dc_state_v2";
+
+    const INITIAL_HQ_LIST = [
+      "Saikheda",
+      "Banwari",
+      "Deori",
+      "Piparpani",
+      "Pipariya Kalan",
+      "Rampura 1",
+      "Rampura 2",
+      "Tumda 1",
+      "Tumda 2"
+    ];
+
+    const INITIAL_VILLAGES_BY_HQ = {
+      "Saikheda": ["BAMHORI KHURD", "SAINKHEDA", "SETHAN"],
+      "Banwari": [
+        "BANSKHEDA", "BANWARI", "JHIRIYA MATA", "KARHAIYA",
+        "KOSKARPA", "PIPARIYA KHURD", "PITHWANI", "SASBAHOO", "SUKHA"
+      ],
+      "Deori": [
+        "CHANDON", "DAHALWADA", "DEVRI", "JWARA", "KHERI",
+        "KHERI PALI", "KHURSHIPAR", "MIDWANI", "PALI", "SUPARI"
+      ],
+      "Piparpani": [
+        "ANGHORI", "BANDHA", "KELKACH", "KHERUA",
+        "KHIRETI", "PIPARPANI", "PITRAS"
+      ],
+      "Pipariya Kalan": [
+        "AMONDA", "BHOURGHAD", "MADGULA", "GWARI", "PIPARIYA KALA",
+        "RECHHAWAR",
